@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from magicscreen import xrandr as xr
+from veilscreen import xrandr as xr
 
 QUERY = """Screen 0: minimum 320 x 200, current 5760 x 1080, maximum 16384 x 16384
 eDP-1 connected primary 1920x1080+0+0 (normal left inverted right x axis y axis) 344mm x 194mm

@@ -1,4 +1,4 @@
-"""XDG 自启动管理（~/.config/autostart/magicscreen.desktop）。"""
+"""XDG 自启动管理（~/.config/autostart/veilscreen.desktop）。"""
 
 import shutil
 
@@ -6,10 +6,10 @@ from .config import AUTOSTART_PATH
 
 _DESKTOP = """[Desktop Entry]
 Type=Application
-Name=MagicScreen 魔屏
+Name=VeilScreen 隐幕
 Comment=远程控制时遮盖本地屏幕防窥
 Exec={exe} --minimized
-Icon=magicscreen
+Icon=veilscreen
 Terminal=false
 X-GNOME-Autostart-enabled=true
 """
@@ -36,4 +36,4 @@ def set_autostart(enabled, exe=None):
 
 
 def default_exe():
-    return shutil.which("magicscreen") or "magicscreen"
+    return shutil.which("veilscreen") or "veilscreen"

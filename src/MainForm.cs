@@ -98,7 +98,7 @@ public class MainForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
 
-        Text = "MagicScreen";
+        Text = "VeilScreen";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(940, 680);
@@ -131,7 +131,7 @@ public class MainForm : Form
     void BuildTitleBar()
     {
         Label title = new Label();
-        title.Text = "MagicScreen";
+        title.Text = "VeilScreen";
         title.Font = Theme.F14;
         title.ForeColor = Theme.Text;
         title.BackColor = Theme.Bg;
@@ -801,7 +801,7 @@ public class MainForm : Form
 
     void OpenProjectPage()
     {
-        try { System.Diagnostics.Process.Start("https://github.com/jamhenry/MagicScreen"); } catch { }
+        try { System.Diagnostics.Process.Start("https://github.com/jamhenry/VeilScreen"); } catch { }
     }
 
     // ------------------------------------------------------------------
@@ -1490,7 +1490,7 @@ public class MainForm : Form
     void HideToTray(string tip)
     {
         Hide();
-        ctx.Toast("MagicScreen", tip);
+        ctx.Toast("VeilScreen", tip);
     }
 
     void OnClosing(object sender, FormClosingEventArgs e)

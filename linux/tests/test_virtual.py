@@ -4,8 +4,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from magicscreen import virtual
-from magicscreen import xrandr as xr
+from veilscreen import virtual
+from veilscreen import xrandr as xr
 
 
 def _out(name, connected=True, active=True):

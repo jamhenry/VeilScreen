@@ -600,7 +600,7 @@ public class MaskPreview : Control
             Band(g, pre.Subtitle, Theme.Scaled(Theme.F75), subColor, rect,
                 0.64f, 0.78f, center);
         }
-        Band(g, "MAGICSCREEN", Theme.Scaled(Theme.F75), Color.FromArgb(140, 152, 166),
+        Band(g, "VEILSCREEN", Theme.Scaled(Theme.F75), Color.FromArgb(140, 152, 166),
             rect, 0.84f, 0.96f, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
             | TextFormatFlags.NoPrefix);
     }

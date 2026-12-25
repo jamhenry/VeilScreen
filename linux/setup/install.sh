@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MagicScreen 魔屏 (Linux) 安装脚本
-#   sudo ./install.sh              系统级安装到 /opt/magicscreen
+# VeilScreen 隐幕 (Linux) 安装脚本
+#   sudo ./install.sh              系统级安装到 /opt/veilscreen
 #   ./install.sh --user            用户级安装到 ~/.local
 #   sudo ./install.sh --vkms       额外配置 vkms 内核模块（虚拟屏实验功能）
 #   ./install.sh --user --uninstall  卸载用户级安装（系统级用 sudo）
@@ -26,12 +26,12 @@ if [ "$MODE" = system ] && [ "$(id -u)" -ne 0 ]; then
 fi
 
 if [ "$MODE" = system ]; then
-  LIB=/opt/magicscreen
+  LIB=/opt/veilscreen
   BIN=/usr/local/bin
   APPS=/usr/local/share/applications
   ICONS=/usr/local/share/icons/hicolor
 else
-  LIB="$HOME/.local/lib/magicscreen"
+  LIB="$HOME/.local/lib/veilscreen"
   BIN="$HOME/.local/bin"
   APPS="$HOME/.local/share/applications"
   ICONS="$HOME/.local/share/icons/hicolor"
@@ -39,12 +39,12 @@ fi
 
 uninstall() {
   rm -rf "$LIB"
-  rm -f "$BIN/magicscreen"
-  rm -f "$APPS/magicscreen.desktop"
-  for s in 16 32 48 128 256; do rm -f "$ICONS/${s}x${s}/apps/magicscreen.png"; done
-  echo "已卸载程序文件。用户配置保留在 ~/.config/magicscreen/（可手动删除）。"
+  rm -f "$BIN/veilscreen"
+  rm -f "$APPS/veilscreen.desktop"
+  for s in 16 32 48 128 256; do rm -f "$ICONS/${s}x${s}/apps/veilscreen.png"; done
+  echo "已卸载程序文件。用户配置保留在 ~/.config/veilscreen/（可手动删除）。"
   if [ "$MODE" = system ]; then
-    rm -f /etc/modules-load.d/magicscreen-vkms.conf
+    rm -f /etc/modules-load.d/veilscreen-vkms.conf
   fi
 }
 
@@ -66,21 +66,21 @@ fi
 echo "== 安装文件到 $LIB =="
 rm -rf "$LIB"
 mkdir -p "$LIB"
-cp -r "$SRC/magicscreen" "$LIB/magicscreen"
+cp -r "$SRC/veilscreen" "$LIB/veilscreen"
 find "$LIB" -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
 
 mkdir -p "$BIN" "$APPS"
-cat > "$BIN/magicscreen" <<EOF
+cat > "$BIN/veilscreen" <<EOF
 #!/usr/bin/env bash
 export PYTHONPATH="$LIB\${PYTHONPATH:+:\$PYTHONPATH}"
-exec python3 -m magicscreen "\$@"
+exec python3 -m veilscreen "\$@"
 EOF
-chmod 755 "$BIN/magicscreen"
+chmod 755 "$BIN/veilscreen"
 
-install -Dm644 "$SRC/data/magicscreen.desktop" "$APPS/magicscreen.desktop"
+install -Dm644 "$SRC/data/veilscreen.desktop" "$APPS/veilscreen.desktop"
 for s in 16 32 48 128 256; do
-  install -Dm644 "$SRC/data/icons/magicscreen-${s}.png" \
-    "$ICONS/${s}x${s}/apps/magicscreen.png"
+  install -Dm644 "$SRC/data/icons/veilscreen-${s}.png" \
+    "$ICONS/${s}x${s}/apps/veilscreen.png"
 done
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -f -t "$ICONS" >/dev/null 2>&1 || true
@@ -92,17 +92,17 @@ if [ "$VKMS" = 1 ]; then
     exit 1
   fi
   echo "== 启用 vkms 内核模块（虚拟屏实验功能） =="
-  echo "vkms" > /etc/modules-load.d/magicscreen-vkms.conf
+  echo "vkms" > /etc/modules-load.d/veilscreen-vkms.conf
   modprobe vkms || echo "  modprobe vkms 失败：当前内核可能未提供 vkms"
   echo "  已配置开机加载；重启后 xrandr 中可能出现 Virtual-1 输出。"
 fi
 
 echo
 echo "安装完成。"
-echo "  启动界面：magicscreen"
-echo "  托盘常驻：magicscreen --minimized"
-echo "  命令行：  magicscreen on|off|status"
-echo "  自检：    magicscreen --selftest"
+echo "  启动界面：veilscreen"
+echo "  托盘常驻：veilscreen --minimized"
+echo "  命令行：  veilscreen on|off|status"
+echo "  自检：    veilscreen --selftest"
 if [ "$MODE" = user ]; then
   echo "  注意：确保 ~/.local/bin 在 PATH 中。"
 fi

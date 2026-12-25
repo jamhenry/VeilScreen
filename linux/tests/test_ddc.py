@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from magicscreen import ddc as ddcmod
+from veilscreen import ddc as ddcmod
 
 DETECT = """Display 1
    I2C bus:  /dev/i2c-7

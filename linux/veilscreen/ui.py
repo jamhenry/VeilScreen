@@ -43,7 +43,7 @@ GAP_CHOICES = [(1000, "1 秒"), (2000, "2 秒（默认）"), (3000, "3 秒"), (5
 
 _ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
-PROJECT_URL = "https://github.com/jamhenry/MagicScreen"
+PROJECT_URL = "https://github.com/jamhenry/VeilScreen"
 
 # 调色板：白天 / 夜间（与 Windows 版观感对齐）
 _PALETTES = {
@@ -156,7 +156,7 @@ def _rgb(value):
 
 class MainWindow(Gtk.Window):
     def __init__(self, app):
-        Gtk.Window.__init__(self, title="MagicScreen 魔屏")
+        Gtk.Window.__init__(self, title="VeilScreen 隐幕")
         self.app = app
         self.cfg = app.cfg
         self.set_default_size(820, 760)
@@ -192,8 +192,8 @@ class MainWindow(Gtk.Window):
         except Exception as e:
             log("加载样式失败：%s" % e)
         try:
-            if os.path.exists(_asset("magicscreen-256.png")):
-                self.set_icon_from_file(_asset("magicscreen-256.png"))
+            if os.path.exists(_asset("veilscreen-256.png")):
+                self.set_icon_from_file(_asset("veilscreen-256.png"))
         except Exception:
             pass
 
@@ -282,7 +282,7 @@ class MainWindow(Gtk.Window):
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        tb.pack_start(self._label("MagicScreen 魔屏", "ms-title", wrap=False), False, False, 0)
+        tb.pack_start(self._label("VeilScreen 隐幕", "ms-title", wrap=False), False, False, 0)
         tb.pack_start(
             self._label("远程隐私屏 · 断开物理屏或遮罩 · 仅支持 X11（Wayland 请改用 Xorg）", "ms-sub"),
             False, False, 0,

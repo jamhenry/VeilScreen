@@ -1,4 +1,4 @@
-"""配置：与 Windows 版 MagicScreen.ini 键名兼容的扁平 INI。
+"""配置：与 Windows 版 VeilScreen.ini 键名兼容的扁平 INI。
 
 防护方案：0=断开物理屏（独占） 1=遮罩层（扩展 + 覆盖）。
 遮罩层样式：0=纯色（OverlayColor） 1=图片（OverlayImage） 2=场景预设（OverlayPreset）。
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import presets as preset_mod
 
-APP_ID = "magicscreen"
+APP_ID = "veilscreen"
 
 DEFAULT_UNLOCK_KEY = "Z"
 DEFAULT_HOTKEY = "Ctrl+Alt+Shift+F12"
@@ -23,14 +23,14 @@ def _xdg_config_home():
 
 
 CONFIG_DIR = Path(
-    os.environ.get("MAGICSCREEN_CONFIG_DIR")
+    os.environ.get("VEILSCREEN_CONFIG_DIR")
     or os.path.join(_xdg_config_home(), APP_ID)
 )
-CONFIG_PATH = CONFIG_DIR / "magicscreen.ini"
-LOG_PATH = CONFIG_DIR / "magicscreen.log"
+CONFIG_PATH = CONFIG_DIR / "veilscreen.ini"
+LOG_PATH = CONFIG_DIR / "veilscreen.log"
 SNAPSHOT_PATH = CONFIG_DIR / "topology.snapshot"
-SELFTEST_PATH = CONFIG_DIR / "magicscreen-selftest.txt"
-AUTOSTART_PATH = Path(_xdg_config_home()) / "autostart" / "magicscreen.desktop"
+SELFTEST_PATH = CONFIG_DIR / "veilscreen-selftest.txt"
+AUTOSTART_PATH = Path(_xdg_config_home()) / "autostart" / "veilscreen.desktop"
 
 _TRUE = {"1", "true", "yes", "on", "y", "t"}
 
@@ -243,7 +243,7 @@ class Config:
         path = Path(path or CONFIG_PATH)
         path.parent.mkdir(parents=True, exist_ok=True)
         lines = [
-            "# MagicScreen 魔屏 (Linux) 配置文件",
+            "# VeilScreen 隐幕 (Linux) 配置文件",
             "# 防护方案：0=断开物理屏（独占，无信号） 1=遮罩层（扩展+覆盖）",
             "TopologyMode=%d" % self.topology_mode,
             "# 遮罩样式：0=纯色 1=图片（图片放在配置目录） 2=场景预设",

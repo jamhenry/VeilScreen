@@ -1,14 +1,14 @@
 # 构建产物
-/MagicScreen.exe
-/MagicScreen.old.exe
+/VeilScreen.exe
+/VeilScreen.old.exe
 
 # 安装包输出
 /dist/
 
 # 运行时文件（每台机器不同）
-/MagicScreen.ini
-/MagicScreen.log
-/MagicScreen.selftest.txt
+/VeilScreen.ini
+/VeilScreen.log
+/VeilScreen.selftest.txt
 /topology.snapshot
 /topology.snapshot.tmp
 
@@ -24,8 +24,8 @@ __pycache__/
 /linux/packaging/out/
 
 # 运行时辅助文件
-/MagicScreen.topology.txt
+/VeilScreen.topology.txt
 /overlay.jpg
 
-# 预设底图生成素材（成品在 src/assets 与 linux/magicscreen/assets/overlays）
+# 预设底图生成素材（成品在 src/assets 与 linux/veilscreen/assets/overlays）
 /vibe_images/

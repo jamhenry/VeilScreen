@@ -1,4 +1,4 @@
-# MagicScreen 魔屏 — Linux 实验版 0.5.0
+# VeilScreen 隐幕 — Linux 实验版 0.5.0
 
 远程控制时隐藏本地屏幕的隐私工具，**仅支持 X11 会话**。
 
@@ -37,7 +37,7 @@
 - **解锁**：连按解锁键 N 次（默认 `Z` × 5）或备用热键（默认 `Ctrl+Alt+Shift+F12`）立即解除；
   防护期间解锁键被全局拦截，不会输入到远控画面
 - GTK 设置窗 + 托盘、开机自启、崩溃后布局自动恢复
-- 配置文件与 Windows 版 `MagicScreen.ini` 键名兼容（`~/.config/magicscreen/`）
+- 配置文件与 Windows 版 `VeilScreen.ini` 键名兼容（`~/.config/veilscreen/`）
 
 ## 安装
 
@@ -51,11 +51,11 @@ sudo apt install gir1.2-ayatanaappindicator3-0.1   # 可选：托盘
 deb 安装：
 
 ```bash
-sudo dpkg -i magicscreen_0.5.0_all.deb
+sudo dpkg -i veilscreen_0.5.0_all.deb
 sudo apt -f install
 ```
 
-tar.gz：解压到 `/` 即安装（`sudo tar -xzf magicscreen-0.5.0-linux-all.tar.gz -C /`），
+tar.gz：解压到 `/` 即安装（`sudo tar -xzf veilscreen-0.5.0-linux-all.tar.gz -C /`），
 或使用仓库内 `linux/setup/install.sh` 脚本。
 
 ## 已知限制
@@ -64,4 +64,4 @@ tar.gz：解压到 `/` 即安装（`sudo tar -xzf magicscreen-0.5.0-linux-all.ta
 - 遮罩层需要图形界面会话；命令行开启时无法显示遮罩（状态栏会提示）
 - 虚拟输出（VKMS/dummy）为必需项，部分发行版/显卡不可用
 - 本版本由 CI 构建与静态验证；实机显示行为请先运行
-  `magicscreen --selftest`，再用界面里的“测试 15 秒”验证
+  `veilscreen --selftest`，再用界面里的“测试 15 秒”验证

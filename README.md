@@ -1,4 +1,4 @@
-# MagicScreen 魔屏
+# VeilScreen 隐幕
 
 远程控制时的本地屏幕隐私工具。开启"远程模式"后，本机物理显示器会被**断开**（无信号待机）
 或**盖住**（纯色 / 场景预设 / 自定义图片遮罩），坐在电脑前的人看不到任何画面；
@@ -13,7 +13,7 @@
 
 > **平台支持**：Windows 10/11 为主版本（本文档）；Linux（X11）实验版位于
 > [`linux/`](linux/README.md)，提供 deb/tar.gz 安装包与 GitHub Actions 自动构建。
-> 安装包见 [Releases](https://github.com/jamhenry/MagicScreen/releases) 页面。
+> 安装包见 [Releases](https://github.com/jamhenry/VeilScreen/releases) 页面。
 
 ```
 方案一：断开物理屏                     方案二：遮罩层
@@ -92,8 +92,9 @@
     与内嵌预览集中在一处
   - 底部状态行实时显示当前工作模式（熄屏分辨率 / 纯色色块 / 场景名 / 图片名）
 - **托盘常驻**：开机自启、启动时最小化到托盘；重复启动会唤出已运行的设置窗口；
-  托盘"遮罩场景"菜单可随时切换场景（防护中即时生效）
-- **配置与日志**：纯 ini 配置写在程序目录，绿色免安装；日志 `MagicScreen.log`
+  托盘"防护方案"菜单可在断开物理屏 / 遮罩层之间切换；选择"遮罩场景"会自动切到遮罩层，
+  场景即时生效，方案不同时自动重启会话
+- **配置与日志**：纯 ini 配置写在程序目录，绿色免安装；日志 `VeilScreen.log`
 
 ## 环境要求（Windows）
 
@@ -105,15 +106,15 @@
 
 ## 安装（Windows）
 
-- **安装包**：双击 `MagicScreen-Setup-x.x.x.exe`，按用户安装到
-  `%LOCALAPPDATA%\Programs\MagicScreen`，无需管理员权限；开始菜单会出现
-  "MagicScreen 魔屏"快捷方式，可通过"卸载 MagicScreen 魔屏"完整卸载
+- **安装包**：双击 `VeilScreen-Setup-x.x.x.exe`，按用户安装到
+  `%LOCALAPPDATA%\Programs\VeilScreen`，无需管理员权限；开始菜单会出现
+  "VeilScreen 隐幕"快捷方式，可通过"卸载 VeilScreen 隐幕"完整卸载
   （会一并删除配置与日志）。
-- **绿色版**：直接运行 `MagicScreen.exe` 即可，配置和日志保存在程序所在目录。
+- **绿色版**：直接运行 `VeilScreen.exe` 即可，配置和日志保存在程序所在目录。
 
 ## 使用方法
 
-1. 运行 `MagicScreen.exe`，在设置窗口确认：
+1. 运行 `VeilScreen.exe`，在设置窗口确认：
    - 分辨率 / 刷新率（断开方案下远控端看到的分辨率）
    - 本地屏幕方案：断开物理屏 或 遮罩层（纯色可调色 / 场景预设 / 自定义图片，均可预览）
    - 解除方式：解锁键、连按次数与备用热键
@@ -133,16 +134,16 @@
 ## 自检 / 命令行
 
 ```bat
-MagicScreen.exe --selftest             :: 检测驱动、显示拓扑与遮罩素材，输出 MagicScreen.selftest.txt
-MagicScreen.exe --test=15 --exit       :: 开启远程模式 15 秒后自动停止退出（压测用）
-MagicScreen.exe --overlay-preview=5    :: 本地预览遮罩层 5 秒（不改变显示拓扑，1-60 秒）
-MagicScreen.exe --minimized            :: 启动并最小化到托盘
-MagicScreen.exe --dump-topology        :: 输出显示拓扑诊断（MagicScreen.topology.txt）
+VeilScreen.exe --selftest             :: 检测驱动、显示拓扑与遮罩素材，输出 VeilScreen.selftest.txt
+VeilScreen.exe --test=15 --exit       :: 开启远程模式 15 秒后自动停止退出（压测用）
+VeilScreen.exe --overlay-preview=5    :: 本地预览遮罩层 5 秒（不改变显示拓扑，1-60 秒）
+VeilScreen.exe --minimized            :: 启动并最小化到托盘
+VeilScreen.exe --dump-topology        :: 输出显示拓扑诊断（VeilScreen.topology.txt）
 ```
 
 ## 配置文件
 
-配置位于程序目录的 `MagicScreen.ini`（ini 格式，可手动编辑），主要键：
+配置位于程序目录的 `VeilScreen.ini`（ini 格式，可手动编辑），主要键：
 
 | 键 | 默认值 | 说明 |
 |---|---|---|
@@ -178,7 +179,7 @@ MagicScreen.exe --dump-topology        :: 输出显示拓扑诊断（MagicScreen
 | （断开方案）远控端画面黑屏 | 检查远控软件是否选中了 ParsecVDA 显示器 |
 | 高缩放系统下界面显示不全 | 程序已启用 DPI 感知并支持窗口缩放；也可直接最大化窗口 |
 
-日志：程序目录下 `MagicScreen.log`。
+日志：程序目录下 `VeilScreen.log`。
 
 ## Linux 实验版（X11）
 
@@ -199,8 +200,8 @@ Windows 版无需 Visual Studio / .NET SDK，仅用 Windows 自带 .NET Framewor
 build.bat
 ```
 
-产出 `MagicScreen.exe`（WinForms + P/Invoke，无第三方依赖）。
-安装包使用 Inno Setup 6：`ISCC.exe installer\MagicScreen.iss` → `dist\*.exe`。
+产出 `VeilScreen.exe`（WinForms + P/Invoke，无第三方依赖）。
+安装包使用 Inno Setup 6：`ISCC.exe installer\VeilScreen.iss` → `dist\*.exe`。
 
 Linux 版：
 
@@ -216,7 +217,7 @@ CI：`.github/workflows/linux-build.yml`（编译检查 + 单测 + 打包并上�
 
 ```
 build.bat           一键编译（Windows 自带 csc.exe）
-installer/          Inno Setup 安装包脚本（MagicScreen.iss + 简体中文语言文件）
+installer/          Inno Setup 安装包脚本（VeilScreen.iss + 简体中文语言文件）
 dist/               安装包输出目录（不纳入 git，见 Releases）
 src/
   Program.cs       入口、命令行、自检、驱动安装引导
@@ -233,7 +234,7 @@ src/
   Log.cs           日志
   app.manifest / app.ico / avatar.png  应用清单、图标、作者头像
 linux/               Linux 实验版（仅 X11）
-  magicscreen/       核心包：会话状态机 / xrandr / 遮罩层 / 按键 / GTK 界面 / 托盘
+  veilscreen/       核心包：会话状态机 / xrandr / 遮罩层 / 按键 / GTK 界面 / 托盘
   packaging/         deb 与 tar.gz 打包
   setup/install.sh   安装脚本（系统级 / --user / --vkms）
   tests/             单元测试（配置、xrandr、虚拟输出等）

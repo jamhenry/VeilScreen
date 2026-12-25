@@ -24,7 +24,7 @@ jobs:
       - name: 语法检查与单元测试
         run: |
           cd linux
-          python3 -m compileall -q magicscreen
+          python3 -m compileall -q veilscreen
           python3 -m unittest discover -s tests -v
 
       - name: 构建 deb 与 tar.gz
@@ -33,7 +33,7 @@ jobs:
       - name: 上传构件
         uses: actions/upload-artifact@v4
         with:
-          name: magicscreen-linux
+          name: veilscreen-linux
           path: |
             linux/packaging/out/*.deb
             linux/packaging/out/*.tar.gz
@@ -46,7 +46,7 @@ jobs:
           TAG="$GITHUB_REF_NAME"
           gh release create "$TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "MagicScreen 魔屏 Linux ${TAG#linux-v}（实验）" \
+            --title "VeilScreen 隐幕 Linux ${TAG#linux-v}（实验）" \
             --prerelease \
             --notes-file linux/RELEASE_NOTES.md \
             linux/packaging/out/*.deb \

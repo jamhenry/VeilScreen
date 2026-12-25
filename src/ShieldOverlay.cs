@@ -433,7 +433,7 @@ public static class ShieldOverlay
             color = backColor;
             pre = preset;
 
-            Text = "MagicScreen Overlay";
+            Text = "VeilScreen Overlay";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
@@ -657,7 +657,7 @@ public static class ShieldOverlay
         {
             float capPx = h * 0.0125f;
             using (Font f = MakeFont("Segoe UI", capPx))
-                DrawTracked(g, "MAGICSCREEN", f, Color.FromArgb(120, 255, 255, 255),
+                DrawTracked(g, "VEILSCREEN", f, Color.FromArgb(120, 255, 255, 255),
                     cx, h * 0.94f, capPx * 0.55f);
         }
 

@@ -432,7 +432,7 @@ class ShieldOverlayHost:
 
     def _draw_caption(self, cr, w, h):
         cap_px = h * 0.0125
-        self._draw_tracked(cr, "MAGICSCREEN", cap_px, w / 2.0, h * 0.94,
+        self._draw_tracked(cr, "VEILSCREEN", cap_px, w / 2.0, h * 0.94,
                            alpha=120 / 255.0, tracking=cap_px * 0.55,
                            family=_FONT_NUM, max_w=w * 0.9)
 

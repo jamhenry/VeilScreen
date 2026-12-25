@@ -9,7 +9,7 @@ using System.Text;
 public static class Log
 {
     public static readonly object Sync = new object();
-    public static string Path = System.IO.Path.Combine(Config.DirPath, "MagicScreen.log");
+    public static string Path = System.IO.Path.Combine(Config.DirPath, "VeilScreen.log");
     const long MaxBytes = 256 * 1024;
 
     public static void Write(string message)

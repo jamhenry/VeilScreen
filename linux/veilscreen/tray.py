@@ -12,7 +12,7 @@ from . import presets as preset_mod
 _ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 
-def _icon(name="magicscreen-48.png"):
+def _icon(name="veilscreen-48.png"):
     return os.path.join(_ASSET_DIR, name)
 
 
@@ -22,10 +22,23 @@ class Tray:
         self.indicator = None
         self.status_icon = None
         self.scene_items = {}
+        self.topology_items = {}
         self.status_item = Gtk.MenuItem(label="状态：未在防护")
         self.status_item.set_sensitive(False)
         self.toggle_item = Gtk.MenuItem(label="开启防护")
         self.toggle_item.connect("activate", lambda *_: app.toggle_remote())
+        topology_menu = Gtk.Menu()
+        for mode, label in ((0, "断开物理屏"), (1, "遮罩层")):
+            it = Gtk.CheckMenuItem(label=label)
+            try:
+                it.set_draw_as_radio(True)
+            except Exception:
+                pass
+            it.connect("activate", self._on_topology, mode)
+            topology_menu.append(it)
+            self.topology_items[mode] = it
+        self.topology_item = Gtk.MenuItem(label="防护方案")
+        self.topology_item.set_submenu(topology_menu)
         scene_menu = Gtk.Menu()
         away_item = Gtk.MenuItem(label="暂时离开")
         away_menu = Gtk.Menu()
@@ -60,6 +73,7 @@ class Tray:
         menu.append(self.status_item)
         menu.append(Gtk.SeparatorMenuItem())
         menu.append(self.toggle_item)
+        menu.append(self.topology_item)
         menu.append(self.scene_item)
         menu.append(settings_item)
         menu.append(Gtk.SeparatorMenuItem())
@@ -71,6 +85,19 @@ class Tray:
 
     def _on_scene(self, _item, preset_id, minutes):
         self.app.apply_overlay_preset(preset_id, minutes)
+
+    def _on_topology(self, _item, mode):
+        self.app.apply_topology(mode)
+
+    def _sync_topology(self):
+        cfg = getattr(self.app, "cfg", None)
+        if cfg is None:
+            return
+        current = 0 if cfg.topology_mode == 0 else 1
+        for mode, item in self.topology_items.items():
+            want = mode == current
+            if item.get_active() != want:
+                item.set_active(want)
 
     def _on_scene_custom(self, *_):
         dlg = Gtk.Dialog(title="暂时离开 — 预计时长", modal=True)
@@ -126,13 +153,13 @@ class Tray:
             return False
         try:
             ind = AI.Indicator.new(
-                "magicscreen", _icon(), AI.IndicatorCategory.APPLICATION_STATUS
+                "veilscreen", _icon(), AI.IndicatorCategory.APPLICATION_STATUS
             )
             ind.set_status(AI.IndicatorStatus.ACTIVE)
-            ind.set_title("MagicScreen 魔屏")
+            ind.set_title("VeilScreen 隐幕")
             ind.set_menu(self.menu)
             try:
-                ind.set_icon_full(_icon(), "MagicScreen")
+                ind.set_icon_full(_icon(), "VeilScreen")
             except Exception:
                 pass
             self.indicator = ind
@@ -143,8 +170,8 @@ class Tray:
     def _make_status_icon(self):
         try:
             icon = Gtk.StatusIcon()
-            icon.set_from_file(_icon("magicscreen-32.png"))
-            icon.set_tooltip_text("MagicScreen 魔屏")
+            icon.set_from_file(_icon("veilscreen-32.png"))
+            icon.set_tooltip_text("VeilScreen 隐幕")
             icon.set_visible(True)
             icon.connect("activate", lambda *_: self.app.show_window())
             icon.connect("popup-menu", self._popup)
@@ -168,6 +195,7 @@ class Tray:
         self.toggle_item.set_label(
             "停止防护" if state in ("active", "starting") else "开启防护"
         )
+        self._sync_topology()
         self._sync_presets()
         if self.status_icon is not None:
-            self.status_icon.set_tooltip_text("MagicScreen 魔屏 — " + text)
+            self.status_icon.set_tooltip_text("VeilScreen 隐幕 — " + text)

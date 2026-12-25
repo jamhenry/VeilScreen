@@ -1,10 +1,10 @@
-# MagicScreen 魔屏 — Linux 版（实验）
+# VeilScreen 隐幕 — Linux 版（实验）
 
 远程控制时的本地防窥工具，仅支持 **X11** 会话。
 
 > 状态：0.5.0。当前仓库中没有 Linux 实机环境，构建与静态检查由
 > GitHub Actions 完成（编译、单元测试、deb/tar.gz 打包）；
-> 显示与按键的实际行为请在你的机器上用 `magicscreen --selftest` 与“测试 15 秒”验证。
+> 显示与按键的实际行为请在你的机器上用 `veilscreen --selftest` 与“测试 15 秒”验证。
 
 ## 功能
 
@@ -32,9 +32,10 @@
   选择存于配置 `ThemeMode`；设置窗含遮罩内嵌预览、底部工作模式状态行与作者卡片。
 - 防护期间看门狗会盯住虚拟屏分辨率，被远控软件改动时自动恢复为配置值。
 - 托盘 + GTK 设置窗，开机自启，崩溃恢复（布局快照 `topology.snapshot`）；
-  托盘“遮罩场景”菜单可随时切换场景（防护中即时生效）。
-- 配置文件与 Windows 版 `MagicScreen.ini` 键名兼容
-  （位于 `~/.config/magicscreen/magicscreen.ini`）。
+  托盘“防护方案”可在断开物理屏 / 遮罩层之间切换；选择“遮罩场景”会自动切到遮罩层，
+  场景即时生效，方案不同时自动重启防护。
+- 配置文件与 Windows 版 `VeilScreen.ini` 键名兼容
+  （位于 `~/.config/veilscreen/veilscreen.ini`）。
 
 ## 安装
 
@@ -48,14 +49,14 @@ sudo apt install gir1.2-ayatanaappindicator3-0.1   # 可选：托盘（否则回
 安装 deb：
 
 ```bash
-sudo dpkg -i magicscreen_0.5.0_all.deb
+sudo dpkg -i veilscreen_0.5.0_all.deb
 sudo apt -f install          # 补齐依赖（如有缺失）
 ```
 
 或用脚本安装：
 
 ```bash
-sudo ./setup/install.sh              # 系统级：/opt/magicscreen + /usr/local/bin/magicscreen
+sudo ./setup/install.sh              # 系统级：/opt/veilscreen + /usr/local/bin/veilscreen
 ./setup/install.sh --user            # 用户级：~/.local
 sudo ./setup/install.sh --vkms       # 额外配置 vkms 内核模块（虚拟屏必需）
 sudo ./setup/install.sh --uninstall  # 卸载程序文件（配置保留）
@@ -64,11 +65,11 @@ sudo ./setup/install.sh --uninstall  # 卸载程序文件（配置保留）
 ## 使用
 
 ```bash
-magicscreen              # 打开设置窗口
-magicscreen --minimized  # 驻留托盘
-magicscreen on|off|status  # 命令行开启/解除/查看（命令行开启没有按键监听，建议用托盘）
-magicscreen --test 15    # 测试模式：开启 N 秒后自动解除（--exit 结束后退出程序）
-magicscreen --selftest   # 环境自检，写入 ~/.config/magicscreen/magicscreen-selftest.txt
+veilscreen              # 打开设置窗口
+veilscreen --minimized  # 驻留托盘
+veilscreen on|off|status  # 命令行开启/解除/查看（命令行开启没有按键监听，建议用托盘）
+veilscreen --test 15    # 测试模式：开启 N 秒后自动解除（--exit 结束后退出程序）
+veilscreen --selftest   # 环境自检，写入 ~/.config/veilscreen/veilscreen-selftest.txt
 ```
 
 界面操作：在“虚拟屏”卡片确认分辨率，“本地屏幕”卡片选择防护方案
@@ -84,7 +85,7 @@ magicscreen --selftest   # 环境自检，写入 ~/.config/magicscreen/magicscre
 | `OverlayPreset` | `away` | 场景：`away` / `remote` / `task` / `standby` |
 | `AwayMinutes` | 30 | “暂时离开”预计时长（分钟，5-720） |
 
-遮罩图片会被复制到配置目录（`~/.config/magicscreen/overlay.ext`），
+遮罩图片会被复制到配置目录（`~/.config/veilscreen/overlay.ext`），
 建议不大于屏幕分辨率并选用不透明图片（透明区域会垫底色）。
 
 ## 虚拟输出（必需）
@@ -92,7 +93,7 @@ magicscreen --selftest   # 环境自检，写入 ~/.config/magicscreen/magicscre
 开启防护前必须存在可用的虚拟输出（VKMS 或 Xorg dummy），否则会拒绝开启：
 
 ```bash
-echo vkms | sudo tee /etc/modules-load.d/magicscreen-vkms.conf
+echo vkms | sudo tee /etc/modules-load.d/veilscreen-vkms.conf
 sudo modprobe vkms     # 重启后 xrandr 中应出现 Virtual-1
 xrandr --listmonitors  # 确认
 ```
@@ -103,7 +104,7 @@ xrandr --listmonitors  # 确认
 ## 已知限制
 
 - 仅 X11；检测到 Wayland（含 XWayland）会拒绝开启。
-- 遮罩层为 GTK 全屏窗口，仅在图形界面会话可用；命令行 `magicscreen on`
+- 遮罩层为 GTK 全屏窗口，仅在图形界面会话可用；命令行 `veilscreen on`
   开启时无法显示遮罩，状态栏会提示。
 - 窗口管理器若强制管理全屏窗口可能导致遮罩不全。
 - 连按进度为简化浮层（无 Windows 版的全屏覆盖层）。
@@ -119,8 +120,8 @@ xrandr --listmonitors  # 确认
 ## 卸载
 
 ```bash
-sudo apt remove magicscreen        # deb 安装
+sudo apt remove veilscreen        # deb 安装
 sudo ./setup/install.sh --uninstall  # 脚本安装
 ```
 
-用户配置与日志保留在 `~/.config/magicscreen/`，可手动删除。
+用户配置与日志保留在 `~/.config/veilscreen/`，可手动删除。

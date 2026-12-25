@@ -1,5 +1,5 @@
 // ============================================================================
-//  Config —— MagicScreen 配置模型（ini 格式，存放在程序所在目录）
+//  Config —— VeilScreen 配置模型（ini 格式，存放在程序所在目录）
 //  分辨率库来自 Parsec VDD 官方规格（driver 0.37+）
 // ============================================================================
 
@@ -118,7 +118,7 @@ public class Config
     public int ThemeMode = 1;
 
     public static string DirPath  { get { return AppDomain.CurrentDomain.BaseDirectory; } }
-    public static string FilePath { get { return Path.Combine(DirPath, "MagicScreen.ini"); } }
+    public static string FilePath { get { return Path.Combine(DirPath, "VeilScreen.ini"); } }
     public static string SnapshotPath { get { return Path.Combine(DirPath, "topology.snapshot"); } }
 
     static bool ParseBool(string v)
@@ -185,7 +185,7 @@ public class Config
     {
         Clamp();
         List<string> lines = new List<string>();
-        lines.Add("# MagicScreen 配置文件（可手动编辑）");
+        lines.Add("# VeilScreen 配置文件（可手动编辑）");
         lines.Add("# 虚拟屏分辨率与刷新率");
         lines.Add("ResWidth=" + ResWidth);
         lines.Add("ResHeight=" + ResHeight);

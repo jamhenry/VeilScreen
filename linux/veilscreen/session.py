@@ -5,7 +5,7 @@
 - 1 = 遮罩层：虚拟屏主屏 + 物理屏扩展，再盖纯色/图片遮罩
 
 Wi-Fi 断连/应用崩溃后，只要 topology.snapshot 还在，
-下次启动（或执行 `magicscreen off`）会先恢复显示布局。
+下次启动（或执行 `veilscreen off`）会先恢复显示布局。
 """
 
 import os
@@ -53,7 +53,7 @@ def recover_if_needed():
         log("已恢复上次未正常结束的会话布局")
         return "上次会话未正常结束，已恢复显示布局。"
     log("恢复上次布局部分失败：%s" % msg)
-    return "上次会话恢复部分失败：%s（可执行 magicscreen off 重试）" % msg
+    return "上次会话恢复部分失败：%s（可执行 veilscreen off 重试）" % msg
 
 
 class Session:

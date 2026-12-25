@@ -20,6 +20,7 @@ public class RemoteSession
     public static RemoteSession Current { get { return instance; } }
 
     public State CurrentState { get; private set; }
+    public int AppliedTopologyMode { get; private set; }
     public string StatusText = "未运行";
     public string LastError = "";
     public string VirtualGdi = "";
@@ -88,7 +89,7 @@ public class RemoteSession
             done(ok, err);
         });
         t.IsBackground = true;
-        t.Name = "MagicScreen.Start";
+        t.Name = "VeilScreen.Start";
         t.Start();
     }
 
@@ -108,7 +109,11 @@ public class RemoteSession
             }
 
             if (c.TopologyMode == 1)
+            {
+                AppliedTopologyMode = 1;
                 return StartOverlayOnly(c, out error);
+            }
+            AppliedTopologyMode = 0;
 
             VddStatus st = ParsecVdd.QueryStatus();
             if (st != VddStatus.Ok)
@@ -146,7 +151,7 @@ public class RemoteSession
             pingRunning = true;
             pingThread = new Thread(PingLoop);
             pingThread.IsBackground = true;
-            pingThread.Name = "MagicScreen.Ping";
+            pingThread.Name = "VeilScreen.Ping";
             pingThread.Start();
 
             DisplayInfo vd = DisplayTopo.FindVirtualDisplay(12000);
@@ -263,7 +268,7 @@ public class RemoteSession
         RaiseChanged();
         Thread t = new Thread(StopCore);
         t.IsBackground = true;
-        t.Name = "MagicScreen.Stop";
+        t.Name = "VeilScreen.Stop";
         t.Start();
     }
 

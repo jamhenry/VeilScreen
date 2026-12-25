@@ -5,6 +5,7 @@ import os
 import shutil
 import sys
 import threading
+import time
 
 from . import __version__
 from . import presets as preset_mod
@@ -37,7 +38,7 @@ def run_selftest(cfg):
         lines.append(line)
         return ok
 
-    add(True, "MagicScreen 版本", __version__)
+    add(True, "VeilScreen 版本", __version__)
     add(sys.version_info >= (3, 8), "Python", sys.version.split()[0])
     add(_require("gi"), "PyGObject（python3-gi）", "缺失时界面不可用")
     add(_require("Xlib"), "python-xlib（按键抓取）", "缺失时连按解锁不可用")
@@ -113,7 +114,7 @@ def run_selftest(cfg):
         "存在快照：说明上次未正常结束，启动时会自动恢复"
         if os.path.exists(str(SNAPSHOT_PATH)) else "无")
 
-    header = "MagicScreen 魔屏 %s — 自检" % __version__
+    header = "VeilScreen 隐幕 %s — 自检" % __version__
     text = header + "\n" + "=" * len(header) + "\n" + "\n".join(lines) + "\n"
     try:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -156,7 +157,7 @@ def _cli(cmd, cfg):
         _print(("已开启：" if ok else "开启失败：") + msg)
         if ok:
             _print("提示：命令行开启没有常驻进程监听解锁键；")
-            _print("      建议使用托盘/界面开启以启用连按解除。解除命令：magicscreen off")
+            _print("      建议使用托盘/界面开启以启用连按解除。解除命令：veilscreen off")
         return 0 if ok else 1
 
     if cmd == "off":
@@ -179,7 +180,7 @@ def main(argv=None):
     cfg = Config().load()
 
     if "--version" in argv:
-        _print("MagicScreen 魔屏 %s (Linux)" % __version__)
+        _print("VeilScreen 隐幕 %s (Linux)" % __version__)
         return 0
     if "--selftest" in argv:
         return run_selftest(cfg)
@@ -216,7 +217,7 @@ def main(argv=None):
     class MagicApp(Gtk.Application):
         def __init__(self):
             Gtk.Application.__init__(
-                self, application_id="com.github.jamhenry.MagicScreen"
+                self, application_id="com.github.jamhenry.VeilScreen"
             )
             self.cfg = cfg
             self.window = None
@@ -230,10 +231,11 @@ def main(argv=None):
             self._test_armed = False
             self._presented = False
             self._quitting = False
+            self._scheme_restart_gen = 0
 
         def do_startup(self):
             Gtk.Application.do_startup(self)
-            GLib.set_application_name("MagicScreen 魔屏")
+            GLib.set_application_name("VeilScreen 隐幕")
             quit_action = Gio.SimpleAction.new("quit", None)
             quit_action.connect("activate", lambda *_: self.request_quit())
             self.add_action(quit_action)
@@ -339,6 +341,7 @@ def main(argv=None):
             return True, msg
 
         def stop_remote_async(self, cb=None, notify=None):
+            self._scheme_restart_gen += 1  # 手动结束则取消待执行的方案切换重启
             threading.Thread(
                 target=self._stop_worker, args=(cb, notify), daemon=True
             ).start()
@@ -365,12 +368,72 @@ def main(argv=None):
             elif st.state == "idle":
                 self.start_remote_async(cb=self._notify_result)
 
+        # ---- 防护方案快捷切换（托盘 / 设置页） ----
+        def apply_topology(self, mode):
+            mode = 0 if int(mode) == 0 else 1
+            cfg = self.cfg
+            st = session_mod.current
+            label = "断开物理屏" if mode == 0 else "遮罩层"
+            if cfg.topology_mode == mode:
+                msg = "当前已是%s" % label
+            else:
+                cfg.topology_mode = mode
+                try:
+                    cfg.save()
+                except OSError as e:
+                    log("保存配置失败：%s" % e)
+                if st.state in ("active", "starting"):
+                    msg = "正在切换防护方案：%s（自动重启防护）" % label
+                    self._restart_for_scheme()
+                else:
+                    msg = "防护方案已选择：%s（开启防护时生效）" % label
+            log(msg)
+            if self.window is not None:
+                self.window.show_toast(msg)
+                self.window.reload_from_config()
+            if self.tray is not None:
+                self.tray.update(st.state, st.status_text())
+
+        def _restart_for_scheme(self):
+            self._scheme_restart_gen += 1
+            gen = self._scheme_restart_gen
+
+            def worker():
+                deadline = time.time() + 40
+                while time.time() < deadline:
+                    state = session_mod.current.state
+                    if state == "idle":
+                        break
+                    if state == "active":
+                        ok, msg = self.stop_remote()
+                        if not ok:
+                            GLib.idle_add(
+                                self._notify_result, False, "切换失败：" + msg
+                            )
+                            return
+                        continue
+                    time.sleep(0.2)
+                if gen != self._scheme_restart_gen:
+                    return
+                if session_mod.current.state != "idle":
+                    GLib.idle_add(
+                        self._notify_result, False, "切换超时，请手动重新开启防护"
+                    )
+                    return
+                ok, msg = self.start_remote()
+                GLib.idle_add(self._notify_result, ok, msg)
+
+            threading.Thread(target=worker, daemon=True).start()
+
         # ---- 遮罩场景快捷切换（托盘 / 设置页） ----
         def apply_overlay_preset(self, preset_id, minutes=0):
             pre = preset_mod.find(preset_id)
             if pre is None:
                 return
             cfg = self.cfg
+            # 选中遮罩场景即切换到遮罩层方案，避免停在断开物理屏上“选了却看不到”
+            switched_scheme = cfg.topology_mode != 1
+            cfg.topology_mode = 1
             cfg.overlay_mode = 2
             cfg.overlay_preset = pre["id"]
             if minutes and minutes > 0:
@@ -380,15 +443,23 @@ def main(argv=None):
             except OSError as e:
                 log("保存配置失败：%s" % e)
             st = session_mod.current
-            overlay_active = st.state == "active" and cfg.topology_mode == 1
-            if overlay_active:
+            running = st.state in ("active", "starting")
+            extra = ""
+            if pre["id"] == "away":
+                extra = "（%d 分钟）" % cfg.away_minutes
+            if running and switched_scheme:
+                msg = "正在切换为遮罩层：%s%s（自动重启防护）" % (pre["name"], extra)
+                self._restart_for_scheme()
+            elif running:
                 if self.shield_overlay is not None:
                     self.shield_overlay.change_preset(cfg)
-                msg = "遮罩场景已切换：%s" % pre["name"]
-                if pre["id"] == "away":
-                    msg += "（%d 分钟）" % cfg.away_minutes
+                msg = "遮罩场景已切换：%s%s" % (pre["name"], extra)
             else:
-                msg = "遮罩场景已选择：%s（开启遮罩方案时生效）" % pre["name"]
+                msg = "遮罩场景已选择：%s%s%s" % (
+                    pre["name"], extra,
+                    " · 已切换到遮罩层（开启防护时生效）" if switched_scheme
+                    else "（开启防护时生效）",
+                )
             log(msg)
             if self.window is not None:
                 self.window.show_toast(msg)
@@ -451,6 +522,6 @@ def main(argv=None):
                     pass
             Gtk.Application.do_shutdown(self)
 
-    GLib.set_prgname("magicscreen")
+    GLib.set_prgname("veilscreen")
     app = MagicApp()
     return app.run([sys.argv[0]])

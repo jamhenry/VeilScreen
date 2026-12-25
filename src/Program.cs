@@ -73,12 +73,12 @@ static class Program
         }
 
         bool created = false;
-        mutex = new Mutex(true, "Local\\MagicScreen.SingleInstance", out created);
+        mutex = new Mutex(true, "Local\\VeilScreen.SingleInstance", out created);
         if (!created)
         {
             try
             {
-                using (EventWaitHandle h = EventWaitHandle.OpenExisting("Local\\MagicScreen.ShowSettings"))
+                using (EventWaitHandle h = EventWaitHandle.OpenExisting("Local\\VeilScreen.ShowSettings"))
                     h.Set();
             }
             catch { }
@@ -161,7 +161,8 @@ public class AppCtx : ApplicationContext
     System.Windows.Forms.Timer testTimer;
     RegisteredWaitHandle showReg;
     EventWaitHandle showEvent;
-    bool exiting;
+    volatile bool exiting;
+    int restartGeneration;
     bool autoExit;
     Keys unlockKey = Keys.Z;
     string unlockKeyName = "Z";
@@ -211,7 +212,7 @@ public class AppCtx : ApplicationContext
         {
             bool createdNew;
             showEvent = new EventWaitHandle(false, EventResetMode.AutoReset,
-                "Local\\MagicScreen.ShowSettings", out createdNew);
+                "Local\\VeilScreen.ShowSettings", out createdNew);
             showReg = ThreadPool.RegisterWaitForSingleObject(showEvent,
                 delegate { try { Form.BeginInvoke(new Action(ShowSettings)); } catch { } },
                 null, Timeout.Infinite, false);
@@ -329,11 +330,85 @@ public class AppCtx : ApplicationContext
 
     public void StopSession()
     {
+        restartGeneration++; // 用户主动结束则取消待执行的方案切换重启
         if (session.CurrentState != RemoteSession.State.Active
             && session.CurrentState != RemoteSession.State.Starting) return;
         session.StopAsync();
         Form.RefreshStatus();
         tray.Update();
+    }
+
+    // ------------------------------------------------------------------
+    //  防护方案（托盘快捷切换）
+    // ------------------------------------------------------------------
+    public void ApplyTopology(int mode)
+    {
+        mode = mode == 0 ? 0 : 1;
+        string name = mode == 0 ? "断开物理屏" : "遮罩层";
+        if (Cfg.TopologyMode == mode)
+        {
+            Toast("防护方案", "当前已是" + name);
+            return;
+        }
+        Cfg.TopologyMode = mode;
+        SaveConfig(Cfg);
+
+        bool running = session.IsActive || session.CurrentState == RemoteSession.State.Starting;
+        if (running)
+        {
+            Toast("正在切换防护方案", name + " · 远程模式将自动重启");
+            RestartSession();
+        }
+        else
+        {
+            Toast("防护方案已选择", name + "（开启远程模式时生效）");
+        }
+        try { Form.ReloadFromConfig(); } catch { }
+        tray.Update();
+    }
+
+    // 方案切换需要换一套会话实现：先停止，回到空闲后按新配置重新开启
+    void RestartSession()
+    {
+        int gen = ++restartGeneration;
+        Form.RefreshStatus();
+        tray.Update();
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            int waited = 0;
+            // 等启动/停止流程走完再决定，避免和状态机抢过渡状态
+            while ((session.CurrentState == RemoteSession.State.Starting
+                    || session.CurrentState == RemoteSession.State.Stopping)
+                   && waited < 30000)
+            {
+                Thread.Sleep(100);
+                waited += 100;
+            }
+            if (exiting || gen != restartGeneration) return;
+            if (session.CurrentState == RemoteSession.State.Active
+                && session.AppliedTopologyMode != Cfg.TopologyMode)
+            {
+                session.StopAsync();
+                try { Form.BeginInvoke(new Action(delegate { Form.RefreshStatus(); tray.Update(); })); } catch { }
+                waited = 0;
+                while (session.CurrentState != RemoteSession.State.Idle && waited < 30000)
+                {
+                    Thread.Sleep(100);
+                    waited += 100;
+                }
+            }
+            if (exiting || gen != restartGeneration
+                || session.CurrentState != RemoteSession.State.Idle) return;
+            // 到 UI 线程再确认一次空闲，避免用户已手动开启时弹出“已在运行”
+            try
+            {
+                Form.BeginInvoke(new Action(delegate
+                {
+                    if (session.CurrentState == RemoteSession.State.Idle) StartSession();
+                }));
+            }
+            catch { }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -343,22 +418,33 @@ public class AppCtx : ApplicationContext
     {
         OverlayPreset pre = OverlayPresets.Find(id);
         if (pre == null) return;
+
+        // 选中遮罩场景即切换到遮罩层方案，避免停在断开物理屏上“选了却看不到”
+        bool switchedScheme = Cfg.TopologyMode != 1;
+        Cfg.TopologyMode = 1;
         Cfg.OverlayMode = 2;
         Cfg.OverlayPreset = pre.Id;
         if (awayMinutes > 0) Cfg.AwayMinutes = awayMinutes;
         SaveConfig(Cfg);
 
-        bool overlayActive = session.IsActive && Cfg.TopologyMode == 1;
-        if (overlayActive)
+        bool running = session.IsActive || session.CurrentState == RemoteSession.State.Starting;
+        int mins = awayMinutes > 0 ? awayMinutes : Cfg.AwayMinutes;
+        string extra = pre.Id == "away" ? "（" + mins + " 分钟）" : "";
+        if (running && switchedScheme)
         {
-            int mins = awayMinutes > 0 ? awayMinutes : Cfg.AwayMinutes;
+            Toast("正在切换为遮罩层", "场景 " + pre.Name + extra + " · 远程模式将自动重启");
+            RestartSession();
+        }
+        else if (running)
+        {
             ShieldOverlay.ChangePreset(pre, mins);
-            string extra = pre.Id == "away" ? "（" + mins + " 分钟）" : "";
             Toast("遮罩场景已切换", pre.Name + extra);
         }
         else
         {
-            Toast("遮罩场景已选择", pre.Name + "（开启远程模式·遮罩方案时生效）");
+            Toast("遮罩场景已选择", pre.Name + extra
+                + (switchedScheme ? " · 已切换到遮罩层（开启远程模式时生效）"
+                                  : "（开启远程模式时生效）"));
         }
         try { Form.ReloadFromConfig(); } catch { }
         tray.Update();
@@ -493,8 +579,8 @@ public class AppCtx : ApplicationContext
                 @"Software\Microsoft\Windows\CurrentVersion\Run", true))
             {
                 if (k == null) return;
-                if (on) k.SetValue("MagicScreen", "\"" + Application.ExecutablePath + "\" --minimized");
-                else k.DeleteValue("MagicScreen", false);
+                if (on) k.SetValue("VeilScreen", "\"" + Application.ExecutablePath + "\" --minimized");
+                else k.DeleteValue("VeilScreen", false);
             }
         }
         catch (Exception ex)
@@ -840,6 +926,8 @@ public class TrayHost : IDisposable
     AppCtx ctx;
     NotifyIcon ni;
     MenuItem toggleItem;
+    MenuItem physSchemeItem;
+    MenuItem maskSchemeItem;
     readonly List<MenuItem> sceneItems = new List<MenuItem>();
     Icon iconIdle, iconActive, iconBusy;
 
@@ -852,7 +940,7 @@ public class TrayHost : IDisposable
 
         ni = new NotifyIcon();
         ni.Icon = iconIdle;
-        ni.Text = "MagicScreen";
+        ni.Text = "VeilScreen";
         ni.Visible = true;
         ni.DoubleClick += delegate { ctx.ShowSettings(); };
 
@@ -866,7 +954,15 @@ public class TrayHost : IDisposable
         menu.MenuItems.Add(toggleItem);
         menu.MenuItems.Add(new MenuItem("-"));
 
-        // 遮罩场景快捷切换（选择即持久化，遮罩可见时立即生效）
+        // 防护方案快捷切换（与设置页对应；防护中切换会自动重启会话）
+        MenuItem schemeMenu = new MenuItem("防护方案");
+        physSchemeItem = new MenuItem("断开物理屏", delegate { ctx.ApplyTopology(0); });
+        maskSchemeItem = new MenuItem("遮罩层", delegate { ctx.ApplyTopology(1); });
+        schemeMenu.MenuItems.Add(physSchemeItem);
+        schemeMenu.MenuItems.Add(maskSchemeItem);
+        menu.MenuItems.Add(schemeMenu);
+
+        // 遮罩场景快捷切换（选择即持久化并切换到遮罩层，遮罩可见时立即生效）
         MenuItem sceneMenu = new MenuItem("遮罩场景");
         MenuItem awayItem = new MenuItem("暂时离开");
         awayItem.MenuItems.Add(SceneItem("15 分钟", "away", 15));
@@ -932,6 +1028,11 @@ public class TrayHost : IDisposable
         bool busy = s.CurrentState == RemoteSession.State.Starting || s.CurrentState == RemoteSession.State.Stopping;
         ni.Icon = busy ? iconBusy : (active ? iconActive : iconIdle);
         toggleItem.Text = active || busy ? "结束远程模式" : "开启远程模式";
+        if (ctx.Cfg != null)
+        {
+            physSchemeItem.Checked = ctx.Cfg.TopologyMode == 0;
+            maskSchemeItem.Checked = ctx.Cfg.TopologyMode == 1;
+        }
         bool presetMode = ctx.Cfg != null && ctx.Cfg.OverlayMode == 2;
         foreach (MenuItem item in sceneItems)
         {
@@ -948,7 +1049,7 @@ public class TrayHost : IDisposable
                 item.Checked = on;
             }
         }
-        string text = "MagicScreen · " + s.StatusText;
+        string text = "VeilScreen · " + s.StatusText;
         if (text.Length > 63) text = text.Substring(0, 63);
         ni.Text = text;
     }
@@ -986,7 +1087,7 @@ public static class DriverInstaller
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             using (WebClient wc = new WebClient())
             {
-                wc.Headers.Add("User-Agent", "MagicScreen/1.0");
+                wc.Headers.Add("User-Agent", "VeilScreen/1.0");
                 wc.DownloadFile(ParsecVdd.DownloadUrl, tmp);
             }
         }
@@ -1104,7 +1205,7 @@ public static class SelfTest
             }
             else if (cfg.OverlayMode == 1) scheme = "遮罩层（图片 " + cfg.OverlayImage + "）";
             else scheme = "遮罩层（纯色 " + cfg.OverlayColor + "）";
-            lines.Add("MagicScreen 自检 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            lines.Add("VeilScreen 自检 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             lines.Add("程序目录：" + Config.DirPath);
             lines.Add("配置：分辨率 " + cfg.ResWidth + "x" + cfg.ResHeight + "@" + cfg.Refresh
                 + "，方案=" + scheme
@@ -1166,7 +1267,7 @@ public static class SelfTest
         lines.Add(allOk ? "结果：通过" : "结果：存在失败项");
         try
         {
-            File.WriteAllLines(Path.Combine(Config.DirPath, "MagicScreen.selftest.txt"), lines.ToArray(),
+            File.WriteAllLines(Path.Combine(Config.DirPath, "VeilScreen.selftest.txt"), lines.ToArray(),
                 new System.Text.UTF8Encoding(false));
             Log.Write("自检完成：" + (allOk ? "通过" : "失败"));
         }
@@ -1174,20 +1275,20 @@ public static class SelfTest
         return allOk ? 0 : 1;
     }
 
-    // 显示拓扑诊断：写 MagicScreen.topology.txt（含未激活路径）
+    // 显示拓扑诊断：写 VeilScreen.topology.txt（含未激活路径）
     public static int DumpTopology()
     {
         try
         {
             List<string> lines = new List<string>();
-            lines.Add("MagicScreen 显示拓扑 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            lines.Add("VeilScreen 显示拓扑 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             lines.Add("活动显示器：");
             lines.Add(DisplayTopo.DescribeDisplays());
             lines.Add("全部路径：");
             lines.Add(DisplayTopo.DumpAllPaths());
-            File.WriteAllLines(Path.Combine(Config.DirPath, "MagicScreen.topology.txt"),
+            File.WriteAllLines(Path.Combine(Config.DirPath, "VeilScreen.topology.txt"),
                 lines.ToArray(), new System.Text.UTF8Encoding(false));
-            Log.Write("拓扑诊断已写入 MagicScreen.topology.txt");
+            Log.Write("拓扑诊断已写入 VeilScreen.topology.txt");
             return 0;
         }
         catch (Exception ex)

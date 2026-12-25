@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from magicscreen import config as cfgmod
+from veilscreen import config as cfgmod
 
 
 class UnlockKeyTests(unittest.TestCase):
@@ -121,7 +121,7 @@ class ConfigFileTests(unittest.TestCase):
 
     def test_save_load_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "magicscreen.ini")
+            path = os.path.join(d, "veilscreen.ini")
             c = cfgmod.Config()
             c.topology_mode = 0
             c.overlay_mode = 1
@@ -204,7 +204,7 @@ class OverlayConfigTests(unittest.TestCase):
 
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "magicscreen.ini")
+            path = os.path.join(d, "veilscreen.ini")
             c = cfgmod.Config()
             c.topology_mode = 1
             c.overlay_mode = 1
@@ -277,7 +277,7 @@ class OverlayPresetTests(unittest.TestCase):
 
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "magicscreen.ini")
+            path = os.path.join(d, "veilscreen.ini")
             c = cfgmod.Config()
             c.overlay_mode = 2
             c.overlay_preset = "standby"
@@ -313,7 +313,7 @@ class ThemeModeTests(unittest.TestCase):
 
     def test_save_persists(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "magicscreen.ini")
+            path = os.path.join(d, "veilscreen.ini")
             c = cfgmod.Config()
             c.theme_mode = 2
             c.save(path)
