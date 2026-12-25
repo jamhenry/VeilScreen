@@ -1,6 +1,18 @@
-# VeilScreen 隐幕 — Linux 实验版 0.5.0
+# VeilScreen 隐幕 — Linux 实验版 0.6.0
 
 远程控制时隐藏本地屏幕的隐私工具，**仅支持 X11 会话**。
+
+## 0.6.0 变更（与 Windows 2.2.0 对齐）
+
+- **项目更名**：MagicScreen 魔屏 → **VeilScreen 隐幕**
+  - 命令与包名改为 `veilscreen`（desktop / 图标 / 自启动项同步改名）
+  - 配置目录改为 `~/.config/veilscreen/`：旧 `~/.config/magicscreen/` 不会自动迁移，
+    可手动把 `magicscreen.ini` 复制为 `veilscreen.ini`
+  - 环境变量 `MAGICSCREEN_CONFIG_DIR` 改为 `VEILSCREEN_CONFIG_DIR`
+  - 安装包文件名改为 `veilscreen_0.6.0_all.deb` / `veilscreen-0.6.0-linux-all.tar.gz`
+- **托盘"防护方案"快捷切换**：断开物理屏 / 遮罩层一键切换，防护中切换自动重启防护
+- **"遮罩场景"联动方案**：选择任一遮罩场景会自动切到遮罩层方案，
+  避免停在断开物理屏上“选了却看不到”
 
 ## 0.5.0 变更（与 Windows 2.1.0 对齐）
 
@@ -17,18 +29,6 @@
 - 新增配置键 `OverlayMode=2`（场景预设）、`OverlayPreset`、`AwayMinutes`；
   旧配置中的 `idle`（待机钟面）自动并入 `standby`（待机中）
 - 场景底图（无文字 JPEG）随包分发，文字在运行时绘制
-
-## 0.4.0 变更（与 Windows 2.0.0 界面改动对齐）
-
-- **界面主题切换**：设置窗右上角新增 白天 / 夜间 / 跟随系统 三档切换；
-  选择写入配置 `ThemeMode`（0=白天 1=夜间 2=跟随系统，默认夜间）
-- **合并“本地屏幕”卡片**：虚拟输出检测、防护方案、虚拟分辨率（断开方案内嵌）、
-  遮罩内容与预览集中在一张卡片，层级与 Windows 版一致
-- **遮罩预览**：内嵌预览框（纯色填充 / 图片等比缩放预览），保留“预览 5 秒”全屏试看
-- **底部工作模式状态行**：断开方案显示远端虚拟屏分辨率@刷新率，
-  遮罩方案显示纯色（附色块）/ 场景名 / 图片名
-- **作者卡片**：底部新增作者 jamhenry 卡片（头像 + 项目主页链接）
-- **分辨率防篡改看门狗**：虚拟屏分辨率被远控软件等外部改动时自动恢复为配置值
 
 ## 功能
 
@@ -51,11 +51,11 @@ sudo apt install gir1.2-ayatanaappindicator3-0.1   # 可选：托盘
 deb 安装：
 
 ```bash
-sudo dpkg -i veilscreen_0.5.0_all.deb
+sudo dpkg -i veilscreen_0.6.0_all.deb
 sudo apt -f install
 ```
 
-tar.gz：解压到 `/` 即安装（`sudo tar -xzf veilscreen-0.5.0-linux-all.tar.gz -C /`），
+tar.gz：解压到 `/` 即安装（`sudo tar -xzf veilscreen-0.6.0-linux-all.tar.gz -C /`），
 或使用仓库内 `linux/setup/install.sh` 脚本。
 
 ## 已知限制
